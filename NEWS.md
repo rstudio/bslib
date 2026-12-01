@@ -9,6 +9,14 @@
 * `page_sidebar()` now places its sidebar and content together inside the
   page's single main landmark. (#1358)
 
+* Accordion panel headers now expose heading semantics (`role="heading"` with a
+  default `aria-level` of 2), so screen reader users can find them with heading
+  navigation. Use the new `heading_level` argument of `accordion()` (1 to 6) to
+  match the surrounding document structure. `accordion_panel_insert()` gains a
+  matching `heading_level` argument for dynamically inserted panels. The headers
+  remain `<div>`s, so they still don't appear in generated tables of contents.
+  (@shelbylevel, #1363)
+
 ## Bug fixes
 
 * Fixed `input_dark_mode()` writing an invalid `"undefined"` value to the `data-bs-theme` attribute when it connected while the document was already set to `"light"`. (#1349)

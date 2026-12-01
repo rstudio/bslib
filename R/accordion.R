@@ -20,6 +20,10 @@
 #' @param multiple Whether multiple `accordion_panel()` can be `open` at once.
 #' @param class Additional CSS classes to include on the accordion div.
 #' @param width,height Any valid CSS unit; for example, height="100%".
+#' @param heading_level A whole number from 1 to 6 specifying the heading level
+#'   exposed to assistive technology for each panel header. The default is `2`.
+#'   The appropriate level depends on the surrounding document structure; for
+#'   example, use `3` when the accordion sits in a section titled with an `<h2>`.
 #'
 #' @export
 #' @family Components
@@ -55,6 +59,14 @@
 #' accordion(!!!items, open = "Section B")
 #' accordion(!!!items, open = c("Section A", "Section B"))
 #'
+#' # Match the heading level to the surrounding document structure, e.g.,
+#' # when the accordion is placed in a section titled with an <h2>
+#' accordion(
+#'   accordion_panel("Section A", "Content A"),
+#'   accordion_panel("Section B", "Content B"),
+#'   heading_level = 3
+#' )
+#'
 #' # Provide an id to create a shiny input binding
 #' library(shiny)
 #' library(bslib)
@@ -76,13 +88,16 @@ accordion <- function(
   multiple = TRUE,
   class = NULL,
   width = NULL,
-  height = NULL
+  height = NULL,
+  heading_level = 2
 ) {
   args <- rlang::list2(...)
   argnames <- rlang::names2(args)
 
   attrs <- args[nzchar(argnames)]
   children <- args[!nzchar(argnames)]
+
+  heading_level <- check_heading_level(heading_level)
 
   if (!is.null(id) && isNamespaceLoaded("shiny")) {
     open <- shiny::restoreInput(id = id, default = open)
@@ -116,6 +131,8 @@ accordion <- function(
     children,
     is_open,
     f = function(x, open) {
+      x <- set_heading_level(x, heading_level)
+
       if (!multiple) {
         x <- tagAppendAttributes(
           x,
@@ -185,8 +202,17 @@ accordion_panel <- function(title, ..., value = title, icon = NULL) {
     class = "accordion-item",
     "data-value" = value,
     # We don't use an <h2> because it would get included in rmd/pkgdown/qmd TOC
+    # Instead, we expose equivalent heading semantics (role="heading") and keep
+    # the button as the heading's only child, as the WAI-ARIA Accordion Pattern
+    # requires. aria-level="2" is only a default: accordion() and
+    # accordion_panel_insert() override it via set_heading_level().
     # TODO: can we provide a way to put more stuff in the header? Like maybe some right-aligned controls?
-    div(class = "accordion-header", btn),
+    div(
+      class = "accordion-header",
+      role = "heading",
+      "aria-level" = "2",
+      btn
+    ),
     div(
       id = id,
       class = "accordion-collapse collapse",
@@ -252,6 +278,10 @@ accordion_panel_close <- function(id, values, session = get_current_session()) {
 #' @param position Should `panel` be added before or after the target? When
 #'   `target` is `NULL` (the default), `"after"` will append after the last
 #'   panel and `"before"` will prepend before the first panel.
+#' @param heading_level The heading level of the inserted panel's header, as a
+#'   whole number from 1 to 6. The default is `2`. This should match the
+#'   `heading_level` used when creating the [accordion()] so that the heading
+#'   outline stays consistent.
 #'
 #' @describeIn accordion_panel_set insert a new [accordion_panel()]
 #' @export
@@ -260,9 +290,14 @@ accordion_panel_insert <- function(
   panel,
   target = NULL,
   position = c("after", "before"),
-  session = get_current_session()
+  session = get_current_session(),
+  heading_level = 2
 ) {
   position <- match.arg(position)
+
+  heading_level <- check_heading_level(heading_level)
+  panel <- set_heading_level(panel, heading_level)
+
   send_panel_message(
     id,
     session,
@@ -323,6 +358,35 @@ send_panel_message <- function(id, session, ...) {
   message <- dropNulls(rlang::list2(...))
   callback <- function() session$sendInputMessage(id, message)
   session$onFlush(callback, once = TRUE)
+}
+
+# Overrides the default aria-level (2) on a panel's header. Uses children()
+# rather than find() so that accordions nested inside the panel's body keep
+# their own heading levels.
+set_heading_level <- function(panel, level) {
+  if (level == 2L) {
+    return(panel)
+  }
+
+  tq <- tagQuery(panel)
+  tq$children(".accordion-header")$removeAttrs("aria-level")$addAttrs(
+    "aria-level" = level
+  )
+  tq$allTags()
+}
+
+# Returns `x` as an integer, or errors (attributed to the calling function)
+check_heading_level <- function(x, call = rlang::caller_env()) {
+  x_name <- deparse(substitute(x))
+
+  if (!rlang::is_scalar_integerish(x, finite = TRUE) || x < 1 || x > 6) {
+    abort(
+      sprintf("`%s` must be a whole number from 1 to 6.", x_name),
+      call = call
+    )
+  }
+
+  as.integer(x)
 }
 
 check_character <- function(
