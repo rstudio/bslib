@@ -284,6 +284,25 @@ bs_themer_ui <- function(opts, vals, theme) {
           class = if (version >= 5) "accordion",
           style = css(overflow_y = "auto"),
           accordion
+        ),
+
+        div(
+          class = "card-footer px-3 py-2",
+          tags$div(
+            class = "font-weight-bold small mb-1",
+            "Theme code"
+          ),
+          tags$pre(
+            id = "bsthemerCode",
+            class = "mb-0 small",
+            style = css(
+              max_height = "10rem",
+              overflow = "auto",
+              white_space = "pre-wrap",
+              user_select = "all"
+            ),
+            "bs_theme()"
+          )
         )
       )
     )
@@ -313,7 +332,8 @@ themer_css_dependency <- function(theme) {
 #' chunk). Note that this function is only intended to be used for development!
 #'
 #' To help you utilize the changes you see in the preview, this utility prints
-#' [bs_theme()] code to the R console.
+#' [bs_theme()] code to the R console and also displays it at the bottom of
+#' the theming UI.
 #'
 #' @param appDir The application to run. This can be a file or directory path,
 #'   or a [shiny::shinyApp()] object. See [shiny::runApp()] for details.
@@ -552,16 +572,9 @@ get_themer_vals <- function(theme, vars) {
   vals
 }
 
-set_current_theme <- function(theme, changed_vals, session, rmd = FALSE) {
-  shiny::insertUI(
-    "body",
-    ui = spinner_overlay(),
-    immediate = TRUE,
-    session = session
-  )
-  on.exit(shiny::removeUI("body > #spinner_overlay"), add = TRUE)
-
-  # Construct the code/yaml to display to the user
+# The bs_theme() code (or Rmd theme yaml) equivalent to the changes made in
+# the theming UI, as a single string for display in the console and the UI
+themer_code <- function(changed_vals, rmd = FALSE) {
   if (isTRUE(rmd)) {
     display_vals <- lapply(changed_vals, function(x) {
       if (is.numeric(x)) {
@@ -575,24 +588,42 @@ set_current_theme <- function(theme, changed_vals, session, rmd = FALSE) {
       # first escape ", then in quote the value
       paste0('"', gsub('"', '\\"', x, fixed = TRUE), '"')
     })
-    message("\n####  Update your Rmd output format's theme:  ####")
-    cat(
+    paste0(
+      "    theme:\n",
       paste0(
-        "    theme:\n",
-        paste0(
-          collapse = "\n",
-          "      ",
-          names(display_vals),
-          ": ",
-          display_vals
-        ),
-        "\n"
+        collapse = "\n",
+        "      ",
+        names(display_vals),
+        ": ",
+        display_vals
       )
     )
   } else {
-    message("\n####  Update your bs_theme() R code with:  #####")
-    print(rlang::expr(bs_theme_update(theme, !!!changed_vals)))
+    code <- rlang::expr(bs_theme_update(theme, !!!changed_vals))
+    paste0(deparse(code, width.cutoff = 500L), collapse = "\n")
   }
+}
+
+set_current_theme <- function(theme, changed_vals, session, rmd = FALSE) {
+  shiny::insertUI(
+    "body",
+    ui = spinner_overlay(),
+    immediate = TRUE,
+    session = session
+  )
+  on.exit(shiny::removeUI("body > #spinner_overlay"), add = TRUE)
+
+  # Construct the code/yaml to display to the user, both in the R console
+  # and at the bottom of the theming UI
+  code_text <- themer_code(changed_vals, rmd = rmd)
+  if (isTRUE(rmd)) {
+    message("\n####  Update your Rmd output format's theme:  ####")
+    cat(code_text, "\n", sep = "")
+  } else {
+    message("\n####  Update your bs_theme() R code with:  #####")
+    cat(code_text, "\n", sep = "")
+  }
+  session$sendCustomMessage("bs-themer-code", list(code = code_text))
 
   # Color contrast warnings are more annoying then they are useful inside the theming widget
   opts <- options(bslib.color_contrast_warnings = FALSE)

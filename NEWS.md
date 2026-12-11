@@ -2,6 +2,10 @@
 
 ## Improvements
 
+* The theming UI (`bs_theme_preview()`/`run_with_themer()`) now displays the
+  equivalent `bs_theme()` code at the bottom of the theme customizer panel,
+  in addition to printing it to the R console. (#270)
+
 * Sidebars now use neutral `<div>` markup by default. Use the new `role`
   argument of `sidebar()` to identify a sidebar as a complementary landmark,
   form, search area, or another ARIA role. (#1358)
