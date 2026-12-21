@@ -45,4 +45,43 @@ $(function() {
     $.fn.tab = noconflict;
     return TabPlugin;
   };
+
+  if (newTabPlugin.Constructor.VERSION.startsWith("5.")) {
+    var navbarToggle = ".bslib-page-navbar .navbar-nav > li.dropdown > [data-bs-toggle='dropdown']";
+
+    $(document).on("hide.bs.dropdown", navbarToggle, function() {
+      var toggle = this;
+      var menu = toggle.nextElementSibling;
+      if (!menu || !menu.contains(document.activeElement)) return;
+
+      // A selected tab is hidden with its menu. Keep focus on its visible trigger.
+      queueMicrotask(function() {
+        var focus = document.activeElement;
+        if (toggle.getAttribute("aria-expanded") === "false" &&
+            (menu.contains(focus) || focus === document.body)) {
+          toggle.focus();
+        }
+      });
+    });
+
+    $(document).on("keydown", navbarToggle, function(event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (this.getAttribute("aria-expanded") === "true") return;
+
+      var nav = this.closest(".navbar-nav");
+      var controls = $(nav).children("li").children(".nav-link")
+        .filter("[data-bs-toggle='tab'], [data-bs-toggle='dropdown']")
+        .not(".disabled, [disabled], [aria-disabled='true']")
+        .filter(":visible").get();
+      var index = controls.indexOf(this);
+      if (index === -1 || controls.length < 2) return;
+
+      var step = event.key === "ArrowLeft" ? -1 : 1;
+      var next = controls[(index + step + controls.length) % controls.length];
+      event.preventDefault();
+      next.focus();
+      if (next.getAttribute("data-bs-toggle") === "tab") $(next).tab("show");
+    });
+  }
 });
