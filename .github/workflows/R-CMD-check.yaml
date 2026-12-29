@@ -19,6 +19,7 @@ jobs:
     uses: rstudio/shiny-workflows/.github/workflows/routine.yaml@v1
     with:
       format-r-code: true
+      node-version: "24"
   R-CMD-check:
     uses: rstudio/shiny-workflows/.github/workflows/R-CMD-check.yaml@v1
     with:
