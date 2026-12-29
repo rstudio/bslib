@@ -752,7 +752,16 @@ buildTabItem <- function(
 
 buildNavItem <- function(divTag, tabsetId, index) {
   id <- paste("tab", tabsetId, index, sep = "-")
-  tabId <- paste0(id, "-tab")
+  # Items built for insertion (nav_insert(), nav_prepend(), nav_append()) use
+  # placeholder panel ids that Shiny rewrites client-side. Shiny currently
+  # rewrites only the panel id and the tab href, so give inserted tabs a unique
+  # id for the link and its aria-labelledby; Shiny still overwrites both with
+  # the final id once it also rewrites tab ids (rstudio/shiny#4479).
+  tabId <- if (identical(tabsetId, "tsid") && identical(index, "id")) {
+    paste0("bslib-nav-tab-", p_randomInt(1000, 10000000))
+  } else {
+    paste0(id, "-tab")
+  }
   # Get title attribute directory (not via tagGetAttribute()) so that contents
   # don't get passed to as.character().
   # https://github.com/rstudio/shiny/issues/3352

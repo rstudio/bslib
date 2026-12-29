@@ -201,6 +201,43 @@ test_that("a hidden tab panel retains its tab relationship", {
   expect_true(grepl('aria-labelledby="tab-my_tabs-1-tab"', html, fixed = TRUE))
 })
 
+test_that("inserted tabs use a unique tab id instead of the placeholder", {
+  with_private_seed()
+  build_inserted_tab <- function() {
+    item <- buildTabItem(
+      "id",
+      "tsid",
+      TRUE,
+      divTag = nav_panel("Dynamic", "content")
+    )
+    list(
+      tab = as.character(htmltools::renderTags(item$liTag)$html),
+      panel = as.character(htmltools::renderTags(item$divTag)$html)
+    )
+  }
+
+  first <- build_inserted_tab()
+  second <- build_inserted_tab()
+
+  # The panel id and href keep their placeholders for Shiny to rewrite...
+  expect_true(grepl('href="#tab-tsid-id"', first$tab, fixed = TRUE))
+  expect_true(grepl('id="tab-tsid-id"', first$panel, fixed = TRUE))
+
+  # ...but the tab id and the panel's aria-labelledby are unique and matched
+  tab_id <- sub('.*<a id="([^"]+)".*', "\\1", first$tab)
+  expect_match(tab_id, "^bslib-nav-tab-[0-9]+$")
+  expect_true(
+    grepl(paste0('id="', tab_id, '"'), first$tab, fixed = TRUE)
+  )
+  expect_true(
+    grepl(paste0('aria-labelledby="', tab_id, '"'), first$panel, fixed = TRUE)
+  )
+
+  # Separate inserted tabs get separate ids
+  tab_id_second <- sub('.*<a id="([^"]+)".*', "\\1", second$tab)
+  expect_false(identical(tab_id, tab_id_second))
+})
+
 test_that("a tabset with an id renders identically every time", {
   render_once <- function() {
     as.character(
