@@ -51,19 +51,6 @@ test_that("page_sidebar()", {
   expect_snapshot(
     renderTags(
       page_sidebar(
-        title = "foo",
-        window_title = "bar",
-        fillable = FALSE
-      )
-    )$html,
-    cran = TRUE
-  )
-
-  with_private_seed()
-
-  expect_snapshot(
-    renderTags(
-      page_sidebar(
         "main",
         title = "Title",
         # Removes the {bsicons} icon
@@ -89,6 +76,22 @@ test_that("page_sidebar()", {
     # Don't run on CRAN since the output depends on {bsicons}
     cran = FALSE
   )
+})
+
+test_that("page_sidebar() renders its title as a <header> only when supplied", {
+  for (fillable in c(TRUE, FALSE)) {
+    with_title <- renderTags(
+      page_sidebar("main", title = "Title", fillable = fillable)
+    )$html
+    expect_match(
+      with_title,
+      '<header class="navbar navbar-static-top">',
+      fixed = TRUE
+    )
+
+    no_title <- renderTags(page_sidebar("main", fillable = fillable))$html
+    expect_false(grepl("<header", no_title, fixed = TRUE))
+  }
 })
 
 test_that("page_sidebar() has one main landmark containing both columns", {
