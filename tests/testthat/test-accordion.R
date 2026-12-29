@@ -120,7 +120,22 @@ test_that("nested accordions retain independent heading levels", {
   expect_equal(header_attr(x, "aria-level"), c("3", "4", "4", "3"))
 })
 
-test_that("accordion_panel_insert() uses level 2 by default", {
+test_that("accordion() stores the heading level on its root element", {
+  root_heading_level <- function(x) {
+    root <- htmltools::tagQuery(x)$selectedTags()[[1]]
+    htmltools::tagGetAttribute(root, "data-bslib-accordion-heading-level")
+  }
+
+  expect_equal(root_heading_level(accordion(accordion_panel("A", "a"))), "2")
+  expect_equal(
+    root_heading_level(
+      accordion(accordion_panel("A", "a"), heading_level = 3)
+    ),
+    "3"
+  )
+})
+
+test_that("accordion_panel_insert() sends the panel's header to the client", {
   result <- capture_insert_message(accordion_panel("Inserted", "Content"))
 
   expect_equal(result$input_id, "acc")
@@ -129,32 +144,15 @@ test_that("accordion_panel_insert() uses level 2 by default", {
   expect_match(result$message$panel$html, 'aria-level="2"')
 })
 
-test_that("accordion_panel_insert() applies heading_level", {
-  result <- capture_insert_message(
-    accordion_panel("Inserted", "Content"),
-    heading_level = 4
-  )
-
-  expect_match(result$message$panel$html, 'role="heading"')
-  expect_match(result$message$panel$html, 'aria-level="4"')
-})
-
 test_that("accordion_panel_insert() preserves nested heading levels", {
   panel <- accordion_panel(
     "Outer",
     accordion(accordion_panel("Inner", "Content"), heading_level = 4)
   )
 
-  result <- capture_insert_message(panel, heading_level = 3)
+  result <- capture_insert_message(panel)
 
   html <- result$message$panel$html
   levels <- regmatches(html, gregexpr('aria-level="[0-9]+"', html))[[1]]
-  expect_equal(levels, c('aria-level="3"', 'aria-level="4"'))
-})
-
-test_that("accordion_panel_insert() validates heading_level", {
-  panel <- accordion_panel("A", "a")
-  insert <- function(...) capture_insert_message(panel, ...)
-
-  expect_snapshot(error = TRUE, insert(heading_level = 0))
+  expect_equal(levels, c('aria-level="2"', 'aria-level="4"'))
 })

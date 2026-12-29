@@ -41,7 +41,8 @@ when \code{multiple=TRUE}.}
 \item{heading_level}{A whole number from 1 to 6 specifying the heading level
 exposed to assistive technology for each panel header. The default is \code{2}.
 The appropriate level depends on the surrounding document structure; for
-example, use \code{3} when the accordion sits in a section titled with an \verb{<h2>}.}
+example, use \code{3} when the accordion sits in a section titled with an \verb{<h2>}.
+Panels added later with \code{\link[=accordion_panel_insert]{accordion_panel_insert()}} inherit this level.}
 
 \item{title}{A title to appear in the \code{accordion_panel()}'s header.}
 

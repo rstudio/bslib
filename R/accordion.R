@@ -24,6 +24,7 @@
 #'   exposed to assistive technology for each panel header. The default is `2`.
 #'   The appropriate level depends on the surrounding document structure; for
 #'   example, use `3` when the accordion sits in a section titled with an `<h2>`.
+#'   Panels added later with [accordion_panel_insert()] inherit this level.
 #'
 #' @export
 #' @family Components
@@ -164,6 +165,7 @@ accordion <- function(
       width = validateCssUnit(width),
       height = validateCssUnit(height)
     ),
+    "data-bslib-accordion-heading-level" = heading_level,
     !!!attrs,
     !!!children,
     component_dependencies()
@@ -204,8 +206,9 @@ accordion_panel <- function(title, ..., value = title, icon = NULL) {
     # We don't use an <h2> because it would get included in rmd/pkgdown/qmd TOC
     # Instead, we expose equivalent heading semantics (role="heading") and keep
     # the button as the heading's only child, as the WAI-ARIA Accordion Pattern
-    # requires. aria-level="2" is only a default: accordion() and
-    # accordion_panel_insert() override it via set_heading_level().
+    # requires. aria-level="2" is only a default: accordion() overrides it via
+    # set_heading_level(), and inserted panels inherit the level from the
+    # accordion's data-bslib-accordion-heading-level attribute client-side.
     # TODO: can we provide a way to put more stuff in the header? Like maybe some right-aligned controls?
     div(
       class = "accordion-header",
@@ -278,10 +281,6 @@ accordion_panel_close <- function(id, values, session = get_current_session()) {
 #' @param position Should `panel` be added before or after the target? When
 #'   `target` is `NULL` (the default), `"after"` will append after the last
 #'   panel and `"before"` will prepend before the first panel.
-#' @param heading_level The heading level of the inserted panel's header, as a
-#'   whole number from 1 to 6. The default is `2`. This should match the
-#'   `heading_level` used when creating the [accordion()] so that the heading
-#'   outline stays consistent.
 #'
 #' @describeIn accordion_panel_set insert a new [accordion_panel()]
 #' @export
@@ -290,13 +289,9 @@ accordion_panel_insert <- function(
   panel,
   target = NULL,
   position = c("after", "before"),
-  session = get_current_session(),
-  heading_level = 2
+  session = get_current_session()
 ) {
   position <- match.arg(position)
-
-  heading_level <- check_heading_level(heading_level)
-  panel <- set_heading_level(panel, heading_level)
 
   send_panel_message(
     id,
@@ -364,10 +359,6 @@ send_panel_message <- function(id, session, ...) {
 # rather than find() so that accordions nested inside the panel's body keep
 # their own heading levels.
 set_heading_level <- function(panel, level) {
-  if (level == 2L) {
-    return(panel)
-  }
-
   tq <- tagQuery(panel)
   tq$children(".accordion-header")$removeAttrs("aria-level")$addAttrs(
     "aria-level" = level

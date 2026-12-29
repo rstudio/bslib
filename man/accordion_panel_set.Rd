@@ -20,8 +20,7 @@ accordion_panel_insert(
   panel,
   target = NULL,
   position = c("after", "before"),
-  session = get_current_session(),
-  heading_level = 2
+  session = get_current_session()
 )
 
 accordion_panel_remove(id, target, session = get_current_session())
@@ -53,11 +52,6 @@ removing: the \code{value} of the \code{\link[=accordion_panel]{accordion_panel(
 \item{position}{Should \code{panel} be added before or after the target? When
 \code{target} is \code{NULL} (the default), \code{"after"} will append after the last
 panel and \code{"before"} will prepend before the first panel.}
-
-\item{heading_level}{The heading level of the inserted panel's header, as a
-whole number from 1 to 6. The default is \code{2}. This should match the
-\code{heading_level} used when creating the \code{\link[=accordion]{accordion()}} so that the heading
-outline stays consistent.}
 
 \item{...}{Elements that become the new content of the panel.}
 

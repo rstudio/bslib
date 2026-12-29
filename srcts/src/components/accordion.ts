@@ -144,6 +144,8 @@ class AccordionInputBinding extends InputBinding {
 
     const panel = data.panel;
 
+    const childrenBefore = new Set(el.children);
+
     // If there is still no targetItem, then there are no items in the accordion
     if (targetItem) {
       await shinyRenderContent(
@@ -155,12 +157,34 @@ class AccordionInputBinding extends InputBinding {
       await shinyRenderContent(el, panel);
     }
 
+    const insertedItem = Array.from(el.children).find(
+      (child) =>
+        !childrenBefore.has(child) && child.classList.contains("accordion-item")
+    ) as HTMLElement | undefined;
+
+    if (insertedItem) {
+      this._setHeadingLevel(el, insertedItem);
+    }
+
     // Need to add a reference to the parent id that makes autoclose to work
     if (this._isAutoClosing(el)) {
       const val = $(panel.html).attr("data-value");
       $(el)
         .find(`[data-value="${val}"] .accordion-collapse`)
         .attr("data-bs-parent", "#" + el.id);
+    }
+  }
+
+  // Inserts aren't created with the accordion's heading_level, so use the
+  // accordion root's data attribute as the source of truth for the new panel.
+  protected _setHeadingLevel(el: HTMLElement, item: HTMLElement) {
+    const level = el.dataset.bslibAccordionHeadingLevel;
+    if (!level) return;
+
+    const header = item.querySelector(":scope > .accordion-header");
+    if (header) {
+      header.setAttribute("role", "heading");
+      header.setAttribute("aria-level", level);
     }
   }
 

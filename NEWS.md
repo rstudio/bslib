@@ -12,10 +12,9 @@
 * Accordion panel headers now expose heading semantics (`role="heading"` with a
   default `aria-level` of 2), so screen reader users can find them with heading
   navigation. Use the new `heading_level` argument of `accordion()` (1 to 6) to
-  match the surrounding document structure. `accordion_panel_insert()` gains a
-  matching `heading_level` argument for dynamically inserted panels. The headers
-  remain `<div>`s, so they still don't appear in generated tables of contents.
-  (@shelbylevel, #1363)
+  match the surrounding document structure; dynamically inserted panels inherit
+  the accordion's heading level. The headers remain `<div>`s, so they still
+  don't appear in generated tables of contents. (@shelbylevel, #1363)
 
 ## Bug fixes
 
