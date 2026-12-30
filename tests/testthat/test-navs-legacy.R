@@ -258,11 +258,15 @@ test_that("the required Shiny version still predates shiny#4479", {
   # `shiny_release_without_fix` below.
   shiny_release_without_fix <- "1.16.1"
 
-  desc <- read.dcf(test_path("..", "..", "DESCRIPTION"))
+  # `system.file()` also works under R CMD check, where the tests run against
+  # the installed package rather than the source tree. Installed DESCRIPTION
+  # fields may be wrapped, so collapse whitespace before matching.
+  desc <- read.dcf(system.file("DESCRIPTION", package = "bslib"))
   deps <- desc[1, intersect(c("Imports", "Suggests"), colnames(desc))]
+  deps <- gsub("[[:space:]]+", " ", paste(deps, collapse = ","))
   shiny_import <- grep(
     "^shiny\\b",
-    strsplit(paste(deps, collapse = ","), ",\\s*")[[1]],
+    strsplit(deps, ", ")[[1]],
     value = TRUE
   )
   shiny_required <- if (length(shiny_import) && grepl(">=", shiny_import)) {
