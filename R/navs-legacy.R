@@ -755,9 +755,12 @@ buildNavItem <- function(divTag, tabsetId, index) {
   # Items built for insertion (nav_insert(), nav_prepend(), nav_append()) use
   # placeholder panel ids that Shiny rewrites client-side. Shiny currently
   # rewrites only the panel id and the tab href, so give inserted tabs a unique
-  # id for the link and its aria-labelledby; Shiny still overwrites both with
-  # the final id once it also rewrites tab ids (rstudio/shiny#4479).
-  tabId <- if (identical(tabsetId, "tsid") && identical(index, "id")) {
+  # id for the link and its aria-labelledby and omit `aria-controls` (see
+  # liTag()). Shiny overwrites the tab id and sets `aria-controls` itself once it
+  # also finalizes the tab ids (rstudio/shiny#4479), at which point this branch
+  # can be retired.
+  is_placeholder <- identical(tabsetId, "tsid") && identical(index, "id")
+  tabId <- if (is_placeholder) {
     paste0("bslib-nav-tab-", p_randomInt(1000, 10000000))
   } else {
     paste0(id, "-tab")
@@ -775,7 +778,14 @@ buildNavItem <- function(divTag, tabsetId, index) {
   list(
     divTag = divTag,
     liTag = tagAddRenderHook(
-      liTag(id, tabId, title, value, attr(divTag, "_shiny_icon")),
+      liTag(
+        id,
+        tabId,
+        title,
+        value,
+        attr(divTag, "_shiny_icon"),
+        is_placeholder = is_placeholder
+      ),
       function(x) {
         if (isTRUE(getCurrentThemeVersion() >= 4)) {
           tagQuery(x)$addClass("nav-item")$find("a")$addClass(
@@ -789,7 +799,7 @@ buildNavItem <- function(divTag, tabsetId, index) {
   )
 }
 
-liTag <- function(id, tabId, title, value, icon) {
+liTag <- function(id, tabId, title, value, icon, is_placeholder = FALSE) {
   # When title is NULL (i.e., nav_panel_hidden()), add disabled attribute to
   # prevent keyboard navigation
   is_hidden <- is.null(title)
@@ -802,7 +812,10 @@ liTag <- function(id, tabId, title, value, icon) {
       # data-bs-* is for BS5+
       `data-bs-toggle` = "tab",
       `data-value` = value,
-      `aria-controls` = id,
+      # Inserted tabs keep a placeholder panel id that Shiny replaces, so a
+      # reference to it would dangle. Shiny sets `aria-controls` once it
+      # finalizes the panel id (rstudio/shiny#4479).
+      `aria-controls` = if (is_placeholder) NULL else id,
       disabled = if (is_hidden) NA,
       icon,
       title
