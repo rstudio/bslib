@@ -310,6 +310,11 @@ bs_themer_ui <- function(opts, vals, theme) {
 }
 
 themer_css_dependency <- function(theme) {
+  # Although rare, it's possible for bs_dependency_defer() to pass
+  # along a NULL theme (e.g., as.character() of the themer UI), so fallback
+  # to the default theme if need be
+  theme <- theme %||% bs_theme()
+
   version <- get_package_version("bslib")
   bs_dependency(
     input = sass_file(system_file("themer/themer.scss", package = "bslib")),
