@@ -34,6 +34,14 @@
 
 ### Bug fixes
 
+- In Bootstrap 5
+  [`page_navbar()`](https://rstudio.github.io/bslib/dev/reference/page_navbar.md),
+  keyboard focus returns to the dropdown trigger when choosing a tab
+  closes the menu. Left and Right now move between visible tabs and
+  closed dropdown triggers without selecting hidden menu items.
+  ([@M-Colley](https://github.com/M-Colley)
+  [\#1347](https://github.com/rstudio/bslib/issues/1347))
+
 - Fixed
   [`input_dark_mode()`](https://rstudio.github.io/bslib/dev/reference/input_dark_mode.md)
   writing an invalid `"undefined"` value to the `data-bs-theme`

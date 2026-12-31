@@ -45,4 +45,55 @@ $(function() {
     $.fn.tab = noconflict;
     return TabPlugin;
   };
+
+  if (newTabPlugin.Constructor.VERSION.startsWith("5.")) {
+    var navbar = ".bslib-page-navbar-nav";
+    var dropdownToggle = "li.dropdown > [data-bs-toggle='dropdown']";
+    var navbarControl = ".nav-link[data-bs-toggle='tab'], .nav-link[data-bs-toggle='dropdown']";
+
+    $(document).on("hide.bs.dropdown", navbar + " > " + dropdownToggle, function() {
+      var toggle = this;
+      var menu = toggle.nextElementSibling;
+      if (!menu || !menu.contains(document.activeElement)) return;
+
+      // A selected tab is hidden with its menu. Keep focus on its visible trigger.
+      queueMicrotask(function() {
+        var focus = document.activeElement;
+        if (toggle.getAttribute("aria-expanded") === "false" &&
+            (menu.contains(focus) || focus === document.body)) {
+          toggle.focus();
+        }
+      });
+    });
+
+    // Capture Left/Right before Bootstrap's tab handler can select a hidden menu item.
+    document.addEventListener("keydown", function(event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!(event.target instanceof Element)) return;
+
+      var current = event.target.closest(navbarControl);
+      if (!current || current.getAttribute("aria-expanded") === "true") return;
+
+      var nav = current.closest(navbar);
+      if (!nav || !nav.querySelector(":scope > " + dropdownToggle)) return;
+
+      var controls = $(nav).children("li").children(navbarControl)
+        .not(".disabled, [disabled], [aria-disabled='true']")
+        .filter(":visible")
+        .filter(function() { return getComputedStyle(this).visibility === "visible"; })
+        .get();
+      var index = controls.indexOf(current);
+      if (index === -1) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (controls.length < 2) return;
+
+      var step = event.key === "ArrowLeft" ? -1 : 1;
+      var next = controls[(index + step + controls.length) % controls.length];
+      next.focus({ preventScroll: true });
+      if (next.getAttribute("data-bs-toggle") === "tab") $(next).tab("show");
+    }, true);
+  }
 });

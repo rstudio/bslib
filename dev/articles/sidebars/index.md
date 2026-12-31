@@ -140,8 +140,8 @@ page_navbar(
 
 [`page_navbar()`](https://rstudio.github.io/bslib/dev/reference/page_navbar.md)
 
-- [Page 1](#tab-1339-1)
-- [Page 2](#tab-1339-2)
+- [Page 1](#tab-1447-1)
+- [Page 2](#tab-1447-2)
 
 Page 1 content
 
@@ -168,8 +168,8 @@ navset_card_tab(
 
 Tab Card
 
-- [Tab 1](#tab-1561-1)
-- [Tab 2](#tab-1561-2)
+- [Tab 1](#tab-6335-1)
+- [Tab 2](#tab-6335-2)
 
 Tab 1 content
 
