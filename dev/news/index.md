@@ -104,6 +104,17 @@
   ([@shelbylevel](https://github.com/shelbylevel),
   [\#1364](https://github.com/rstudio/bslib/issues/1364))
 
+- [`page_navbar()`](https://rstudio.github.io/bslib/dev/reference/page_navbar.md)
+  and
+  [`shiny::navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html)
+  now expose banner and main landmarks so screen reader users can jump
+  directly to the page header or main content. The outer navbar element
+  changed from `<nav>` to `<header>`. If your app targets `nav.navbar`
+  in custom CSS or JavaScript, use `.navbar` instead. The markup for
+  [`navset_bar()`](https://rstudio.github.io/bslib/dev/reference/navset.md)
+  is unchanged. ([@shelbylevel](https://github.com/shelbylevel),
+  [\#1357](https://github.com/rstudio/bslib/issues/1357))
+
 ## bslib 0.12.0
 
 CRAN release: 2026-08-03
