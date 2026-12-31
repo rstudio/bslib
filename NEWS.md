@@ -2,6 +2,9 @@
 
 ## Improvements
 
+* `page_sidebar()` now renders its title as a `<header>` element, exposing a
+  banner landmark to assistive technology. (@jacciz #1362)
+  
 * Sidebars now use neutral `<div>` markup by default. Use the new `role`
   argument of `sidebar()` to identify a sidebar as a complementary landmark,
   form, search area, or another ARIA role. (#1358)
