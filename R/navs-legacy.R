@@ -224,7 +224,8 @@ navs_bar_ <- function(
   header = NULL,
   footer = NULL,
   fluid = TRUE,
-  theme = NULL
+  theme = NULL,
+  page_landmarks = FALSE
 ) {
   navbar_options <- navbar_options %||% navbar_options()
 
@@ -258,7 +259,8 @@ navs_bar_ <- function(
     inverse = identical(navbar_theme, "dark"),
     underline = navbar_options[["underline"]],
     fluid = fluid,
-    theme = theme
+    theme = theme,
+    page_landmarks = page_landmarks
   )
 
   attribs <- navbar_options[["attribs"]] %||% list()
@@ -267,7 +269,7 @@ navs_bar_ <- function(
   # user includes both, the attribute wins for being most technically-correct.
   attribs[["data-bs-theme"]] <- attribs[["data-bs-theme"]] %||% navbar_theme
 
-  # navbarPage_() returns a tagList() of the nav and content
+  # navbarPage_() returns a tagList() of the navbar and content
   navbar[[1]] <- tagAppendAttributes(
     navbar[[1]],
     style = if (!is.null(navbar_bg)) {
@@ -300,7 +302,8 @@ navbarPage_ <- function(
   underline = TRUE,
   collapsible = FALSE,
   fluid = TRUE,
-  theme = NULL
+  theme = NULL,
+  page_landmarks = FALSE
 ) {
   # alias title so we can avoid conflicts w/ title in withTags
   pageTitle <- title
@@ -401,7 +404,11 @@ navbarPage_ <- function(
   contents <- dropNulls(list(header, tabset$content, footer))
 
   if (is.null(sidebar)) {
-    contentDiv <- div(class = containerClass, !!!contents)
+    contentDiv <- div(
+      class = containerClass,
+      role = if (page_landmarks) "main",
+      !!!contents
+    )
 
     # If fillable is truthy, the .container also needs to be fillable
     if (!isFALSE(fillable)) {
@@ -426,11 +433,17 @@ navbarPage_ <- function(
     contentDiv <- bindFillRole(contentDiv, container = TRUE, item = TRUE)
   }
 
+  # Keep the navbar and content as siblings for CSS and sticky positioning.
+  # Embedded navsets retain navigation semantics without page-level landmarks.
+  if (page_landmarks) {
+    containerDiv$name <- "nav"
+    navbar <- tags$header(class = navbarClass, containerDiv)
+  } else {
+    navbar <- tags$nav(class = navbarClass, role = "navigation", containerDiv)
+  }
+
   # *Don't* wrap in bootstrapPage() (shiny::navbarPage()) does that part
-  tagList(
-    tags$nav(class = navbarClass, role = "navigation", containerDiv),
-    contentDiv
-  )
+  tagList(navbar, contentDiv)
 }
 
 navbarMenu_ <- function(title, ..., menuName = title, icon = NULL, align) {
@@ -752,6 +765,19 @@ buildTabItem <- function(
 
 buildNavItem <- function(divTag, tabsetId, index) {
   id <- paste("tab", tabsetId, index, sep = "-")
+  # Items built for insertion (nav_insert(), nav_prepend(), nav_append()) use
+  # placeholder panel ids that Shiny rewrites client-side. Shiny currently
+  # rewrites only the panel id and the tab href, so give inserted tabs a unique
+  # id for the link and its aria-labelledby and omit `aria-controls` (see
+  # liTag()). Shiny overwrites the tab id and sets `aria-controls` itself once it
+  # also finalizes the tab ids (rstudio/shiny#4479), at which point this branch
+  # can be retired.
+  is_placeholder <- identical(tabsetId, "tsid") && identical(index, "id")
+  tabId <- if (is_placeholder) {
+    paste0("bslib-nav-tab-", p_randomInt(1000, 10000000))
+  } else {
+    paste0(id, "-tab")
+  }
   # Get title attribute directory (not via tagGetAttribute()) so that contents
   # don't get passed to as.character().
   # https://github.com/rstudio/shiny/issues/3352
@@ -760,11 +786,19 @@ buildNavItem <- function(divTag, tabsetId, index) {
   active <- isTabSelected(divTag)
   divTag <- tagAppendAttributes(divTag, class = if (active) "active")
   divTag$attribs$id <- id
+  divTag$attribs[["aria-labelledby"]] <- tabId
   divTag$attribs$title <- NULL
   list(
     divTag = divTag,
     liTag = tagAddRenderHook(
-      liTag(id, title, value, attr(divTag, "_shiny_icon")),
+      liTag(
+        id,
+        tabId,
+        title,
+        value,
+        attr(divTag, "_shiny_icon"),
+        is_placeholder = is_placeholder
+      ),
       function(x) {
         if (isTRUE(getCurrentThemeVersion() >= 4)) {
           tagQuery(x)$addClass("nav-item")$find("a")$addClass(
@@ -778,19 +812,23 @@ buildNavItem <- function(divTag, tabsetId, index) {
   )
 }
 
-liTag <- function(id, title, value, icon) {
+liTag <- function(id, tabId, title, value, icon, is_placeholder = FALSE) {
   # When title is NULL (i.e., nav_panel_hidden()), add disabled attribute to
   # prevent keyboard navigation
   is_hidden <- is.null(title)
 
   tags$li(
     tags$a(
+      id = tabId,
       href = paste0("#", id),
       `data-toggle` = "tab",
       # data-bs-* is for BS5+
       `data-bs-toggle` = "tab",
       `data-value` = value,
-      `aria-controls` = id,
+      # Inserted tabs keep a placeholder panel id that Shiny replaces, so a
+      # reference to it would dangle. Shiny sets `aria-controls` once it
+      # finalizes the panel id (rstudio/shiny#4479).
+      `aria-controls` = if (is_placeholder) NULL else id,
       disabled = if (is_hidden) NA,
       icon,
       title
