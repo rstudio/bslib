@@ -2,12 +2,22 @@
 
 ## Improvements
 
+* `page_sidebar()` now renders its title as a `<header>` element, exposing a
+  banner landmark to assistive technology. (@jacciz #1362)
+  
 * Sidebars now use neutral `<div>` markup by default. Use the new `role`
   argument of `sidebar()` to identify a sidebar as a complementary landmark,
   form, search area, or another ARIA role. (#1358)
 
 * `page_sidebar()` now places its sidebar and content together inside the
   page's single main landmark. (#1358)
+
+* Accordion panel headers now expose heading semantics (`role="heading"` with a
+  default `aria-level` of 2), so screen reader users can find them with heading
+  navigation. Use the new `heading_level` argument of `accordion()` (1 to 6) to
+  match the surrounding document structure; dynamically inserted panels inherit
+  the accordion's heading level. The headers remain `<div>`s, so they still
+  don't appear in generated tables of contents. (@shelbylevel, #1363)
 
 ## Bug fixes
 
@@ -30,6 +40,8 @@
 * Navsets created with an `id` (e.g. `navset_tab(id = "tabs")`) now use that `id` as their `data-tabsetid`, so their tab panes get stable `tab-tabs-1` style DOM ids instead of ones derived from a random integer. This makes the rendered markup reproducible across renders and easier to target from custom CSS and JavaScript. Navsets without an `id`, and `nav_menu()` dropdowns, keep the random ID. (#1342)
 
 * Added an aria-controls attribute when using bslib::page_navbar() with bslib::nav_panel() to establish an explicit relationship between the tab and the controlled tab panel. (@shelbylevel, #1354)
+
+* `nav_panel()` tab panels now use `aria-labelledby` to reference their associated tab controls, which are given unique IDs. (@shelbylevel, #1364)
 
 * `page_navbar()` now includes banner and main landmarks, making it easier for screen reader users to navigate the page. (@jcheng5, @shelbylevel, #1357)
 
