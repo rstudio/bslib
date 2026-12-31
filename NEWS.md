@@ -24,7 +24,7 @@
 * In Bootstrap 5 `page_navbar()`, keyboard focus returns to the dropdown
   trigger when choosing a tab closes the menu. Left and Right now move
   between visible tabs and closed dropdown triggers without selecting hidden
-  menu items. (#1347)
+  menu items. (@M-Colley #1347)
 
 * Fixed `input_dark_mode()` writing an invalid `"undefined"` value to the `data-bs-theme` attribute when it connected while the document was already set to `"light"`. (#1349)
 
