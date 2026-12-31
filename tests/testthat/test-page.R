@@ -52,45 +52,54 @@ describe("Navbar page landmarks", {
       case$fillable
     )
 
-    it(paste(case_name, "gives the content div a main landmark without a sidebar"), {
-      page_fn <- switch(
-        case$page_type,
-        page_navbar = page_navbar,
-        navbarPage = shiny::navbarPage
-      )
-      ui <- page_fn(
-        title = "foo",
-        nav_panel("One", "content"),
-        theme = bs_theme(),
-        fluid = case$fluid,
-        fillable = case$fillable,
-        navbar_options = navbar_options(class = "sticky-top")
-      )
-      query <- tagQuery(ui)
-      container_class <- if (case$fluid) ".container-fluid" else ".container"
+    it(
+      paste(
+        case_name,
+        "gives the content div a main landmark without a sidebar"
+      ),
+      {
+        page_fn <- switch(
+          case$page_type,
+          page_navbar = page_navbar,
+          navbarPage = shiny::navbarPage
+        )
+        ui <- page_fn(
+          title = "foo",
+          nav_panel("One", "content"),
+          theme = bs_theme(),
+          fluid = case$fluid,
+          fillable = case$fillable,
+          navbar_options = navbar_options(class = "sticky-top")
+        )
+        query <- tagQuery(ui)
+        container_class <- if (case$fluid) ".container-fluid" else ".container"
 
-      expect_equal(query$find("header.navbar")$length(), 1)
-      expect_equal(query$find("header.navbar.sticky-top")$length(), 1)
-      navbar <- query$find("header.navbar")$selectedTags()[[1]]
-      expect_null(tagGetAttribute(navbar, "role"))
-      expect_equal(
-        query$find(paste0("header.navbar > nav", container_class))$length(),
-        1
-      )
+        expect_equal(query$find("header.navbar")$length(), 1)
+        expect_equal(query$find("header.navbar.sticky-top")$length(), 1)
+        navbar <- query$find("header.navbar")$selectedTags()[[1]]
+        expect_null(tagGetAttribute(navbar, "role"))
+        expect_equal(
+          query$find(paste0("header.navbar > nav", container_class))$length(),
+          1
+        )
 
-      main_roles <- vapply(
-        query$find("div")$selectedTags(),
-        function(tag) identical(tagGetAttribute(tag, "role"), "main"),
-        logical(1)
-      )
-      expect_equal(sum(main_roles), 1)
-      expect_equal(query$find("main")$length(), 0)
-      content <- query$find(paste0("div", container_class))
-      expect_equal(content$length(), 1)
-      expect_equal(tagGetAttribute(content$selectedTags()[[1]], "role"), "main")
-      expect_equal(content$hasClass("html-fill-container"), case$fillable)
-      expect_equal(content$hasClass("html-fill-item"), case$fillable)
-    })
+        main_roles <- vapply(
+          query$find("div")$selectedTags(),
+          function(tag) identical(tagGetAttribute(tag, "role"), "main"),
+          logical(1)
+        )
+        expect_equal(sum(main_roles), 1)
+        expect_equal(query$find("main")$length(), 0)
+        content <- query$find(paste0("div", container_class))
+        expect_equal(content$length(), 1)
+        expect_equal(
+          tagGetAttribute(content$selectedTags()[[1]], "role"),
+          "main"
+        )
+        expect_equal(content$hasClass("html-fill-container"), case$fillable)
+        expect_equal(content$hasClass("html-fill-item"), case$fillable)
+      }
+    )
 
     it(paste(case_name, "retains the existing main landmark with a sidebar"), {
       page_fn <- switch(
