@@ -3,7 +3,7 @@
 ## Improvements
 
 * `page_sidebar()` now renders its title as a `<header>` element, exposing a
-  banner landmark to assistive technology. ([#1362](https://github.com/rstudio/bslib/issues/1362))
+  banner landmark to assistive technology. (@jacciz #1362)
   
 * Sidebars now use neutral `<div>` markup by default. Use the new `role`
   argument of `sidebar()` to identify a sidebar as a complementary landmark,
