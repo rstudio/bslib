@@ -324,6 +324,9 @@ navbarPage_ <- function(
 
   # build the tabset
   ulClass <- "nav navbar-nav"
+  if (page_landmarks) {
+    ulClass <- paste(ulClass, "bslib-page-navbar-nav")
+  }
   if (underline) {
     ulClass <- paste(ulClass, "nav-underline")
   }

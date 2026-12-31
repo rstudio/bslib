@@ -139,6 +139,21 @@ describe("Navbar page landmarks", {
   }
 })
 
+test_that("page_navbar() keeps its keyboard navigation scope out of embedded navsets", {
+  skip_if_not_installed("shiny")
+
+  ui <- page_navbar(
+    id = "page-nav",
+    nav_panel("Page", navset_bar(id = "embedded-nav", nav_panel("Nested")))
+  )
+  query <- tagQuery(ui)
+
+  expect_equal(query$find("ul.navbar-nav")$length(), 2)
+  scoped <- query$find("ul.bslib-page-navbar-nav")$selectedTags()
+  expect_length(scoped, 1)
+  expect_identical(tagGetAttribute(scoped[[1]], "id"), "page-nav")
+})
+
 test_that("page_navbar() keeps the navbar and content as adjacent siblings", {
   skip_if_not_installed("shiny")
 
