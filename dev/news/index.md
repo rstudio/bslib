@@ -82,6 +82,12 @@
   ([@shelbylevel](https://github.com/shelbylevel),
   [\#1354](https://github.com/rstudio/bslib/issues/1354))
 
+- [`nav_panel()`](https://rstudio.github.io/bslib/dev/reference/nav-items.md)
+  tab panels now use `aria-labelledby` to reference their associated tab
+  controls, which are given unique IDs.
+  ([@shelbylevel](https://github.com/shelbylevel),
+  [\#1364](https://github.com/rstudio/bslib/issues/1364))
+
 ## bslib 0.12.0
 
 CRAN release: 2026-08-03
