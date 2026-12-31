@@ -36,7 +36,8 @@ chunk). Note that this function is only intended to be used for development!
 }
 \details{
 To help you utilize the changes you see in the preview, this utility prints
-\code{\link[=bs_theme]{bs_theme()}} code to the R console.
+\code{\link[=bs_theme]{bs_theme()}} code to the R console and also displays it at the bottom of
+the theming UI.
 }
 \section{Limitations}{
 

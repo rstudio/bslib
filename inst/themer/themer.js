@@ -304,6 +304,15 @@
     syncing = false;
   })
 
+  // Show the bs_theme() code equivalent to the current theming changes
+  // at the bottom of the themer panel
+  Shiny.addCustomMessageHandler("bs-themer-code", function(msg) {
+    var el = document.getElementById("bsthemerCode");
+    if (el) {
+      el.textContent = msg.code;
+    }
+  })
+
   // Initialize tooltips in the themer container
   $(document).ready(function() {
     document
