@@ -27,7 +27,7 @@
 
 * Fixed a bug in `as.tags.bslib_sidebar()` that prevented the default `open` value from being applied. (#1334)
 
-* Fixed a page refresh error in Shiny apps on NixOS when bslib copies read-only JavaScript assets. (@eline-anslot, #1281, #1282)
+* Fixed a page refresh error in Shiny apps on NixOS when bslib copies read-only JavaScript assets. (@eline-anslot #1282)
 
 ## Breaking changes
 
