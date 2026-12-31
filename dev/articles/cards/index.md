@@ -595,9 +595,9 @@ navset_card_tab(
 
 HTML Widgets
 
-- [Plotly](#tab-7244-1)
-- [Leaflet](#tab-7244-2)
-- [](#tab-7244-3)
+- [Plotly](#tab-4818-1)
+- [Leaflet](#tab-4818-2)
+- [](#tab-4818-3)
 
 ##### A plotly plot
 

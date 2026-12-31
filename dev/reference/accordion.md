@@ -17,7 +17,8 @@ accordion(
   multiple = TRUE,
   class = NULL,
   width = NULL,
-  height = NULL
+  height = NULL,
+  heading_level = 2
 )
 
 accordion_panel(title, ..., value = title, icon = NULL)
@@ -55,6 +56,16 @@ accordion_panel(title, ..., value = title, icon = NULL)
 - width, height:
 
   Any valid CSS unit; for example, height="100%".
+
+- heading_level:
+
+  A whole number from 1 to 6 specifying the heading level exposed to
+  assistive technology for each panel header. The default is `2`. The
+  appropriate level depends on the surrounding document structure; for
+  example, use `3` when the accordion sits in a section titled with an
+  `<h2>`. Panels added later with
+  [`accordion_panel_insert()`](https://rstudio.github.io/bslib/dev/reference/accordion_panel_set.md)
+  inherit this level.
 
 - title:
 
@@ -123,6 +134,14 @@ accordion(!!!items, open = TRUE)
 # Show particular sections
 accordion(!!!items, open = "Section B")
 accordion(!!!items, open = c("Section A", "Section B"))
+
+# Match the heading level to the surrounding document structure, e.g.,
+# when the accordion is placed in a section titled with an <h2>
+accordion(
+  accordion_panel("Section A", "Content A"),
+  accordion_panel("Section B", "Content B"),
+  heading_level = 3
+)
 
 # Provide an id to create a shiny input binding
 library(shiny)

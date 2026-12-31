@@ -216,6 +216,7 @@
               targetItem = data.position === "before" ? el.firstElementChild : el.lastElementChild;
             }
             const panel = data.panel;
+            const childrenBefore = new Set(el.children);
             if (targetItem) {
               yield shinyRenderContent(
                 targetItem,
@@ -225,11 +226,29 @@
             } else {
               yield shinyRenderContent(el, panel);
             }
+            const insertedItem = Array.from(el.children).find(
+              (child) => !childrenBefore.has(child) && child.classList.contains("accordion-item")
+            );
+            if (insertedItem) {
+              this._setHeadingLevel(el, insertedItem);
+            }
             if (this._isAutoClosing(el)) {
               const val = $(panel.html).attr("data-value");
               $(el).find(`[data-value="${val}"] .accordion-collapse`).attr("data-bs-parent", "#" + el.id);
             }
           });
+        }
+        // Inserts aren't created with the accordion's heading_level, so use the
+        // accordion root's data attribute as the source of truth for the new panel.
+        _setHeadingLevel(el, item) {
+          const level = el.dataset.bslibAccordionHeadingLevel;
+          if (!level)
+            return;
+          const header = item.querySelector(":scope > .accordion-header");
+          if (header) {
+            header.setAttribute("role", "heading");
+            header.setAttribute("aria-level", level);
+          }
         }
         _removeItem(el, data) {
           var _a;

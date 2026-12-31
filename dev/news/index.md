@@ -4,6 +4,12 @@
 
 ### Improvements
 
+- [`page_sidebar()`](https://rstudio.github.io/bslib/dev/reference/page_sidebar.md)
+  now renders its title as a `<header>` element, exposing a banner
+  landmark to assistive technology.
+  ([@jacciz](https://github.com/jacciz)
+  [\#1362](https://github.com/rstudio/bslib/issues/1362))
+
 - Sidebars now use neutral `<div>` markup by default. Use the new `role`
   argument of
   [`sidebar()`](https://rstudio.github.io/bslib/dev/reference/sidebar.md)
@@ -15,6 +21,16 @@
   now places its sidebar and content together inside the page’s single
   main landmark.
   ([\#1358](https://github.com/rstudio/bslib/issues/1358))
+
+- Accordion panel headers now expose heading semantics (`role="heading"`
+  with a default `aria-level` of 2), so screen reader users can find
+  them with heading navigation. Use the new `heading_level` argument of
+  [`accordion()`](https://rstudio.github.io/bslib/dev/reference/accordion.md)
+  (1 to 6) to match the surrounding document structure; dynamically
+  inserted panels inherit the accordion’s heading level. The headers
+  remain `<div>`s, so they still don’t appear in generated tables of
+  contents. ([@shelbylevel](https://github.com/shelbylevel),
+  [\#1363](https://github.com/rstudio/bslib/issues/1363))
 
 ### Bug fixes
 
