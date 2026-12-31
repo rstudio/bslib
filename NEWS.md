@@ -43,6 +43,12 @@
 
 * `nav_panel()` tab panels now use `aria-labelledby` to reference their associated tab controls, which are given unique IDs. (@shelbylevel, #1364)
 
+* `page_navbar()` and `shiny::navbarPage()` now expose banner and main
+  landmarks so screen reader users can jump directly to the page header or
+  main content. The outer navbar element changed from `<nav>` to `<header>`.
+  If your app targets `nav.navbar` in custom CSS or JavaScript, use `.navbar`
+  instead. The markup for `navset_bar()` is unchanged. (@shelbylevel, #1357)
+
 # bslib 0.12.0
 
 ## New features
