@@ -59,6 +59,11 @@
   that prevented the default `open` value from being applied.
   ([\#1334](https://github.com/rstudio/bslib/issues/1334))
 
+- Fixed a page refresh error in Shiny apps on NixOS when bslib copies
+  read-only JavaScript assets.
+  ([@eline-anslot](https://github.com/eline-anslot)
+  [\#1282](https://github.com/rstudio/bslib/issues/1282))
+
 ### Breaking changes
 
 - [`show_offcanvas()`](https://rstudio.github.io/bslib/dev/reference/show_offcanvas.md)
